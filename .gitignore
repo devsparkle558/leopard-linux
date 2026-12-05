@@ -1,6 +1,7 @@
 work/
 base-iso/*.iso
 base-iso/*.sha*
+base-iso/SHA*
 base-iso/*.sign
 base-iso/*.asc
 build/
