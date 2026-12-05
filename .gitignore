@@ -1,0 +1,16 @@
+work/
+base-iso/*.iso
+base-iso/*.sha*
+base-iso/*.sign
+base-iso/*.asc
+build/
+config/chroot/
+config/binary/
+config/bootstrap/
+config/common/
+config/archives/
+config/source/
+config/package-lists/generated*
+config/includes.chroot/
+config/hooks/live/*~
+*.log

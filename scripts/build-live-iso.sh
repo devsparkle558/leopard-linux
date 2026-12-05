@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$ROOT"
+"$ROOT/scripts/check-builder.sh"
+TARGET_ARCH=${TARGET_ARCH:-amd64}
+FLAVOR=${FLAVOR:-classic}
+case "$FLAVOR" in classic|lite) ;; *) echo 'FLAVOR must be classic or lite' >&2; exit 2 ;; esac
+[[ -d "$ROOT/work/staged" ]] || { echo 'Run fetch-sources.sh and stage-assets.sh first.' >&2; exit 1; }
+rm -rf build
+mkdir -p build/config/package-lists build/config/includes.chroot/usr/share/leopard-linux build/config/includes.chroot/etc/leopard-linux
+sed "s/TARGET_ARCH/${TARGET_ARCH}/g" "config/package-manifest-${FLAVOR}.txt" > build/config/package-lists/leopard.list.chroot
+printf '%s\n' "$FLAVOR" > build/config/includes.chroot/etc/leopard-linux/flavor
+printf 'grub-efi-%s-bin\n' "$TARGET_ARCH" >> build/config/package-lists/leopard.list.chroot
+cp -a work/staged/. build/config/includes.chroot/usr/share/leopard-linux/
+cp config/sources.list.bookworm build/config/includes.chroot/usr/share/leopard-linux/sources.list.bookworm
+cp -a config/includes.chroot/. build/config/includes.chroot/
+mkdir -p build/config/hooks/live
+cp config/hooks/live/010-leopard-assets.hook.chroot build/config/hooks/live/
+cd build
+lb config \
+  --distribution bookworm \
+  --architectures "$TARGET_ARCH" \
+  --archive-areas 'main contrib non-free non-free-firmware' \
+  --security false \
+  --linux-packages '' \
+  --firmware-chroot false \
+  --binary-images iso \
+  --bootloader grub \
+  --apt-indices false \
+  --memtest none \
+  --bootappend-live 'boot=live components username=leopard locales=en_US.UTF-8 keyboard-layouts=us' \
+  --iso-application 'Leopard Linux' \
+  --iso-volume 'LEOPARD_LINUX'
+lb build
+mv -f ./*.iso "$ROOT/base-iso/leopard-linux-bookworm-${FLAVOR}-${TARGET_ARCH}.iso"
+printf 'ISO written to %s\n' "$ROOT/base-iso/leopard-linux-bookworm-${FLAVOR}-${TARGET_ARCH}.iso"

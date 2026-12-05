@@ -1,0 +1,5 @@
+# Compatibility pointer
+# Use one of these production manifests through scripts/build-live-iso.sh:
+#   config/package-manifest-classic.txt
+#   config/package-manifest-lite.txt
+# The builder replaces TARGET_ARCH with amd64 or arm64.

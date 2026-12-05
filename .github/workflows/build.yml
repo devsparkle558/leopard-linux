@@ -1,0 +1,64 @@
+name: Build Leopard Linux
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate scripts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+          for f in scripts/*.sh; do bash -n "$f"; shellcheck "$f" || true; done
+          sh -n config/hooks/live/010-leopard-assets.hook.chroot
+
+  build:
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build xorriso debootstrap squashfs-tools dosfstools mtools grub-efi-${{ matrix.arch }}-bin git curl ca-certificates
+      - name: Fetch and stage sources
+        run: |
+          ./scripts/fetch-sources.sh
+          ./scripts/stage-assets.sh
+      - name: Build Classic
+        run: sudo TARGET_ARCH=${{ matrix.arch }} FLAVOR=classic ./scripts/build-live-iso.sh
+      - name: Build Lite
+        run: sudo TARGET_ARCH=${{ matrix.arch }} FLAVOR=lite ./scripts/build-live-iso.sh
+      - name: Publish artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: leopard-linux-${{ matrix.arch }}
+          path: base-iso/*.iso
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/**/*.iso
+          generate_release_notes: true

@@ -1,0 +1,75 @@
+#!/bin/sh
+set -eu
+ROOT=/usr/share/leopard-linux
+FLAVOR=classic
+[ -r /etc/leopard-linux/flavor ] && FLAVOR=$(cat /etc/leopard-linux/flavor)
+
+# Install themes for system-wide discovery and future users.
+if [ -d "$ROOT/desktop/themes/OS-X-Leopard" ]; then
+  rm -rf /usr/share/themes/OS-X-Leopard
+  cp -a "$ROOT/desktop/themes/OS-X-Leopard" /usr/share/themes/OS-X-Leopard
+fi
+if [ -d "$ROOT/desktop/themes/OS-X-Leopard-Dark" ]; then
+  rm -rf /usr/share/themes/OS-X-Leopard-Dark
+  cp -a "$ROOT/desktop/themes/OS-X-Leopard-Dark" /usr/share/themes/OS-X-Leopard-Dark
+fi
+
+# Install the Plymouth theme and select it without failing the build if the
+# package's alternatives database is not initialized yet.
+if [ -d "$ROOT/boot/plymouth/mac" ]; then
+  rm -rf /usr/share/plymouth/themes/mac
+  cp -a "$ROOT/boot/plymouth/mac" /usr/share/plymouth/themes/mac
+  if [ -f /usr/share/plymouth/themes/mac/mac.plymouth ]; then
+    update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/mac/mac.plymouth 100 || true
+    update-alternatives --set default.plymouth /usr/share/plymouth/themes/mac/mac.plymouth || true
+  fi
+fi
+
+# Install the Cairo-Dock theme where Cairo-Dock looks for it.
+if [ -d "$ROOT/desktop/dock/Cairo-Dock-macOS-Sierra-Style" ]; then
+  mkdir -p /etc/skel/.config/cairo-dock/themes
+  rm -rf /etc/skel/.config/cairo-dock/themes/Cairo-Dock-macOS-Sierra-Style
+  cp -a "$ROOT/desktop/dock/Cairo-Dock-macOS-Sierra-Style" /etc/skel/.config/cairo-dock/themes/
+fi
+
+# GTK defaults. Users can override these later with Appearance settings.
+mkdir -p /etc/skel/.config/gtk-3.0 /etc/skel/.config/gtk-4.0
+cat > /etc/skel/.config/gtk-3.0/settings.ini <<'EOF'
+[Settings]
+gtk-theme-name=OS-X-Leopard
+gtk-icon-theme-name=Adwaita
+gtk-font-name=Sans 10
+gtk-application-prefer-dark-theme=0
+gtk-decoration-layout=close,minimize,maximize:
+EOF
+cp /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settings.ini
+
+# Make Classic sessions start the dock if the user has not disabled it.
+mkdir -p /etc/xdg/autostart
+if [ "$FLAVOR" = classic ]; then
+cat > /etc/xdg/autostart/leopard-cairo-dock.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Leopard Dock
+Comment=Start the Leopard-style Cairo-Dock
+Exec=cairo-dock -o cairo-dock
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+EOF
+else
+  rm -f /etc/xdg/autostart/leopard-cairo-dock.desktop
+fi
+
+# Copy a usable theme config into the skeleton user profile.
+if [ -f "$ROOT/desktop/dock/Cairo-Dock-macOS-Sierra-Style/cairo-dock.conf" ]; then
+  mkdir -p /etc/skel/.config/cairo-dock
+  cp "$ROOT/desktop/dock/Cairo-Dock-macOS-Sierra-Style/cairo-dock.conf" /etc/skel/.config/cairo-dock/cairo-dock.conf
+fi
+
+# The hook runs in the target chroot; rebuild initramfs if the command exists.
+command -v update-initramfs >/dev/null 2>&1 && update-initramfs -u || true
+
+# Ensure the first-login helper shipped through includes.chroot is executable.
+if [ -f /usr/local/bin/leopard-first-login ]; then
+  chmod 0755 /usr/local/bin/leopard-first-login
+fi
