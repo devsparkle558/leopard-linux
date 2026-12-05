@@ -45,7 +45,7 @@ lb config \
   --keyring-packages debian-archive-keyring \
   --archive-areas 'main contrib non-free non-free-firmware' \
   --security false \
-  --linux-packages '' \
+  --linux-packages "linux-image-${TARGET_ARCH}" \
   --firmware-chroot false \
   --binary-images iso \
   --bootloader grub \
