@@ -28,7 +28,11 @@ if [ "$EXTRAS" = gaming ] || [ "$EXTRAS" = full ]; then
 fi
 printf '%s\n' "$FLAVOR" > build/config/includes.chroot/etc/leopard-linux/flavor
 printf '%s\n' "$EXTRAS" > build/config/includes.chroot/etc/leopard-linux/extras
-printf 'grub-efi-%s-bin\n' "$TARGET_ARCH" >> build/config/package-lists/leopard.list.chroot
+if [ "$TARGET_ARCH" = arm64 ]; then
+  printf 'grub-efi-arm64-bin\n' >> build/config/package-lists/leopard.list.chroot
+else
+  printf 'grub-pc-bin\n' >> build/config/package-lists/leopard.list.chroot
+fi
 cp -a work/staged/. build/config/includes.chroot/usr/share/leopard-linux/
 cp config/sources.list.bookworm build/config/includes.chroot/usr/share/leopard-linux/sources.list.bookworm
 cp -a config/includes.chroot/. build/config/includes.chroot/
@@ -51,8 +55,8 @@ lb config \
   --linux-packages linux-image \
   --linux-flavours "$TARGET_ARCH" \
   --firmware-chroot false \
-  --binary-images iso \
-  --bootloader grub \
+  --binary-images "$([ "$TARGET_ARCH" = arm64 ] && printf tar || printf iso)" \
+  --bootloader "$([ "$TARGET_ARCH" = arm64 ] && printf grub || printf grub2)" \
   --apt-indices false \
   --memtest none \
   --bootappend-live 'boot=live components username=leopard locales=en_US.UTF-8 keyboard-layouts=us' \
@@ -61,5 +65,11 @@ lb config \
 lb build
 OUTPUT="$ROOT/base-iso/leopard-linux-bookworm-${FLAVOR}-${TARGET_ARCH}"
 if [ "$EXTRAS" != none ]; then OUTPUT="${OUTPUT}-${EXTRAS}"; fi
+if [ "$TARGET_ARCH" = arm64 ]; then
+  cd "$ROOT"
+  sudo env FLAVOR="$FLAVOR" EXTRAS="$EXTRAS" "$ROOT/scripts/wrap-arm64-iso.sh"
+  printf 'ISO written to %s\n' "${OUTPUT}.iso"
+  exit 0
+fi
 mv -f ./*.iso "${OUTPUT}.iso"
 printf 'ISO written to %s\n' "${OUTPUT}.iso"

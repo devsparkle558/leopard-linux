@@ -3,7 +3,11 @@ set -Eeuo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BUILD="$ROOT/build"
 CHROOT="$BUILD/chroot"
-OUT="$ROOT/base-iso/leopard-linux-bookworm-arm64.iso"
+FLAVOR=${FLAVOR:-classic}
+EXTRAS=${EXTRAS:-none}
+OUT="$ROOT/base-iso/leopard-linux-bookworm-${FLAVOR}-arm64"
+[ "$EXTRAS" = none ] || OUT="${OUT}-${EXTRAS}"
+OUT="${OUT}.iso"
 STAGE="$BUILD/manual-iso"
 EFI_IMG="$BUILD/arm64-efi.img"
 EFI_BIN="$BUILD/BOOTAA64.EFI"
@@ -47,6 +51,8 @@ sudo cp "$EFI_IMG" "$STAGE/efi.img"
 sudo xorriso -as mkisofs -iso-level 3 -volid LEOPARD_ARM64 \
   -eltorito-platform efi -eltorito-boot efi.img -no-emul-boot \
   -output "$OUT" "$STAGE" >/dev/null
-sudo chown "$(id -u):$(id -g)" "$OUT"
+if [ -n "${SUDO_USER:-}" ]; then
+  sudo chown "$(id -u "$SUDO_USER"):$(id -g "$SUDO_USER")" "$OUT"
+fi
 sha256sum "$OUT" | tee "$OUT.sha256"
 printf 'ISO written to %s\n' "$OUT"
