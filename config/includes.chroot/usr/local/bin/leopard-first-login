@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+MARKER="$HOME/.config/leopard-linux/oobe-complete"
+[ -e "$MARKER" ] && exit 0
+mkdir -p "$(dirname "$MARKER")"
+
+choice=light
+locale=en_US.UTF-8
+if command -v yad >/dev/null 2>&1; then
+  choice=$(yad --list --radiolist --title='Welcome to Leopard Linux' --text='Choose your desktop appearance.' --column='' --column='Theme' TRUE 'OS X Leopard (Aqua)' FALSE 'OS X Leopard Dark' --height=220 --width=520 2>/dev/null | cut -d'|' -f2 || true)
+  locale=$(yad --list --radiolist --title='Language' --text='Choose your session language.' --column='' --column='Language' TRUE 'en_US.UTF-8' FALSE 'he_IL.UTF-8' FALSE 'de_DE.UTF-8' FALSE 'fr_FR.UTF-8' FALSE 'es_ES.UTF-8' FALSE 'ja_JP.UTF-8' FALSE 'zh_CN.UTF-8' --height=300 --width=520 2>/dev/null | cut -d'|' -f2 || true)
+fi
+[ "$choice" = 'OS X Leopard Dark' ] && theme='OS-X-Leopard-Dark' || theme='OS-X-Leopard'
+[ -n "$locale" ] && /usr/local/bin/leopard-language-setup "$locale" || true
+
+if command -v xfconf-query >/dev/null 2>&1; then
+  xfconf-query -c xsettings -p /Net/ThemeName -s "$theme" 2>/dev/null || true
+  xfconf-query -c xsettings -p /Net/IconThemeName -s Adwaita 2>/dev/null || true
+  xfconf-query -c xsettings -p /Gtk/FontName -s 'Sans 10' 2>/dev/null || true
+  xfconf-query -c xfwm4 -p /general/theme -s "$theme" 2>/dev/null || true
+  xfconf-query -c xfwm4 -p /general/use_compositing -s true 2>/dev/null || true
+  xfconf-query -c xfwm4 -p /general/button_layout -s 'CM|' 2>/dev/null || true
+  xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-style -s 5 2>/dev/null || true
+fi
+
+# Keep the first-run experience short and non-destructive.
+if command -v notify-send >/dev/null 2>&1; then
+  notify-send 'Leopard Linux' 'Aqua desktop styling is enabled. You can change it later in Appearance.' || true
+fi
+touch "$MARKER"
+exit 0

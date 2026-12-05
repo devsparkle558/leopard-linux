@@ -31,6 +31,16 @@ The Live image includes `debian-installer-launcher` where available. A productio
 
 Startup playback is optional and failure-safe. Add licensed files under `sound/` with names such as `startup.ogg` or `alert.ogg`; the runtime helper falls back to the freedesktop sound theme and never blocks login. Apple proprietary sounds are not included.
 
+## Security baseline
+
+The production profiles include UFW/nftables, AppArmor, unattended security updates, `needrestart`, audit tooling, conservative sysctl settings, earlyoom, Debian security metadata, and ClamAV tools. ClamAV is not a magic desktop antivirus and a full daemon scan can hurt low-RAM systems, so the image ships a safe `leopard-security-audit` command and does not launch a boot-time full-disk scan.
+
+Security is layered: keep the system updated, use least privilege, do not run random installers as root, and treat antivirus results as one signal. No package can guarantee immunity from malware.
+
+## Windows apps and games
+
+The optional `EXTRAS=gaming` build adds Wine, Winetricks, GameMode, MangoHud, Vulkan tools, and Mesa drivers. It is intentionally not in the default Lite image. Wine compatibility is strongest on amd64; ARM64 requires a compatible translation/emulation stack and many Windows games will not work. Steam is not bundled because it is proprietary, large, and architecture/hardware dependent. Install it only from a supported source after checking the target architecture and GPU driver.
+
 ## GitHub releases
 
 After enabling the GitHub connector, create a repository, push the source tree, and tag releases such as `v0.1.0`. GitHub Actions validates shell/configuration and builds Classic/Lite artifacts for both architectures on tag pushes. The release workflow attaches the generated ISO files.

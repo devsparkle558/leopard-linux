@@ -1,0 +1,13 @@
+#!/bin/sh
+set -u
+printf '%s\n' '== Leopard Linux security audit =='
+printf '\n-- updates --\n'
+apt-get -s upgrade 2>/dev/null | grep -E '^[0-9]+ upgraded|^Inst ' | head -30 || true
+printf '\n-- firewall --\n'
+if command -v ufw >/dev/null 2>&1; then ufw status verbose || true; else echo 'ufw not installed'; fi
+printf '\n-- AppArmor --\n'
+if command -v aa-status >/dev/null 2>&1; then aa-status || true; else echo 'AppArmor tools not installed'; fi
+printf '\n-- failed services --\n'
+systemctl --failed --no-legend 2>/dev/null || true
+printf '\n-- ClamAV quick scan (home only) --\n'
+if command -v clamscan >/dev/null 2>&1; then clamscan --infected --recursive --exclude-dir='^/home/.*/.cache' "$HOME" || true; else echo 'ClamAV not installed'; fi

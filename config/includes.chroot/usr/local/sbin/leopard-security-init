@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+if command -v ufw >/dev/null 2>&1; then
+  ufw default deny incoming || true
+  ufw default allow outgoing || true
+  ufw --force enable || true
+fi
+
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl enable apparmor.service 2>/dev/null || true
+  systemctl enable unattended-upgrades.service 2>/dev/null || true
+  systemctl enable clamav-freshclam.service 2>/dev/null || true
+  systemctl enable earlyoom.service 2>/dev/null || true
+fi
+
+# Do not start a full ClamAV scan during boot; it can make low-RAM systems unusable.
+# Users can run leopard-security-audit or clamscan manually/on a schedule.
+exit 0

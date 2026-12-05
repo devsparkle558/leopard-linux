@@ -5,12 +5,19 @@ cd "$ROOT"
 "$ROOT/scripts/check-builder.sh"
 TARGET_ARCH=${TARGET_ARCH:-amd64}
 FLAVOR=${FLAVOR:-classic}
+EXTRAS=${EXTRAS:-none}
 case "$FLAVOR" in classic|lite) ;; *) echo 'FLAVOR must be classic or lite' >&2; exit 2 ;; esac
+case "$EXTRAS" in none|gaming) ;; *) echo 'EXTRAS must be none or gaming' >&2; exit 2 ;; esac
 [[ -d "$ROOT/work/staged" ]] || { echo 'Run fetch-sources.sh and stage-assets.sh first.' >&2; exit 1; }
 rm -rf build
 mkdir -p build/config/package-lists build/config/includes.chroot/usr/share/leopard-linux build/config/includes.chroot/etc/leopard-linux
 sed "s/TARGET_ARCH/${TARGET_ARCH}/g" "config/package-manifest-${FLAVOR}.txt" > build/config/package-lists/leopard.list.chroot
+cat config/package-manifest-security.txt >> build/config/package-lists/leopard.list.chroot
+if [ "$EXTRAS" = gaming ]; then
+  cat config/package-manifest-gaming.txt >> build/config/package-lists/leopard.list.chroot
+fi
 printf '%s\n' "$FLAVOR" > build/config/includes.chroot/etc/leopard-linux/flavor
+printf '%s\n' "$EXTRAS" > build/config/includes.chroot/etc/leopard-linux/extras
 printf 'grub-efi-%s-bin\n' "$TARGET_ARCH" >> build/config/package-lists/leopard.list.chroot
 cp -a work/staged/. build/config/includes.chroot/usr/share/leopard-linux/
 cp config/sources.list.bookworm build/config/includes.chroot/usr/share/leopard-linux/sources.list.bookworm
@@ -33,5 +40,7 @@ lb config \
   --iso-application 'Leopard Linux' \
   --iso-volume 'LEOPARD_LINUX'
 lb build
-mv -f ./*.iso "$ROOT/base-iso/leopard-linux-bookworm-${FLAVOR}-${TARGET_ARCH}.iso"
-printf 'ISO written to %s\n' "$ROOT/base-iso/leopard-linux-bookworm-${FLAVOR}-${TARGET_ARCH}.iso"
+OUTPUT="$ROOT/base-iso/leopard-linux-bookworm-${FLAVOR}-${TARGET_ARCH}"
+if [ "$EXTRAS" != none ]; then OUTPUT="${OUTPUT}-${EXTRAS}"; fi
+mv -f ./*.iso "${OUTPUT}.iso"
+printf 'ISO written to %s\n' "${OUTPUT}.iso"

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Leopard Startup Sound
+Comment=Play the optional Leopard-compatible login sound
+Exec=/usr/local/bin/leopard-play-sound startup
+OnlyShowIn=XFCE;LXDE;Openbox;
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,2 @@
+# Kill the largest memory consumer only when both RAM and swap are critically low.
+EARLYOOM_ARGS='-m 5 -s 5 --avoid "(^|/)(systemd|sshd|lightdm|Xorg|xfce4-session|cairo-dock)$"'

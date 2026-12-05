@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+name=${1:-}
+case "$name" in
+  startup|login|logout|alert|trash|volume) ;;
+  *) exit 2 ;;
+esac
+for candidate in "/usr/share/sounds/leopard/${name}.ogg" "/usr/share/sounds/freedesktop/stereo/${name}.oga"; do
+  if [ -r "$candidate" ] && command -v paplay >/dev/null 2>&1; then
+    paplay "$candidate" >/dev/null 2>&1 || true
+    exit 0
+  fi
+done
+exit 0

@@ -73,3 +73,25 @@ command -v update-initramfs >/dev/null 2>&1 && update-initramfs -u || true
 if [ -f /usr/local/bin/leopard-first-login ]; then
   chmod 0755 /usr/local/bin/leopard-first-login
 fi
+if [ -f /usr/local/sbin/leopard-security-init ]; then
+  chmod 0750 /usr/local/sbin/leopard-security-init
+  mkdir -p /etc/systemd/system
+  cat > /etc/systemd/system/leopard-security-init.service <<'EOF'
+[Unit]
+Description=Leopard Linux security baseline
+After=network-online.target
+Before=graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/leopard-security-init
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  systemctl enable leopard-security-init.service 2>/dev/null || true
+fi
+if [ -f /usr/local/bin/leopard-security-audit ]; then
+  chmod 0755 /usr/local/bin/leopard-security-audit
+fi

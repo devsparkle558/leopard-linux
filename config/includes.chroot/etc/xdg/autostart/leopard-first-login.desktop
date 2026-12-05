@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Leopard Linux First Login
+Comment=Apply Leopard desktop defaults once
+Exec=/usr/local/bin/leopard-first-login
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

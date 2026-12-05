@@ -1,0 +1,13 @@
+panel_items = LTSC
+panel_position = top center horizontal
+panel_size = 100% 26
+panel_background_id = 1
+panel_layer = top
+panel_padding = 4 2 4
+wm_menu = 1
+taskbar_mode = single_desktop
+systray_padding = 4 2 4
+clock_format = %a %d %b  %H:%M
+background_color = #dfe8f5 92
+border_color = #6d7f99 80
+font_color = #172033 100

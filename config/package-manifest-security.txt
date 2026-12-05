@@ -1,0 +1,19 @@
+# Security baseline; package names are from Debian Bookworm repositories
+ufw
+nftables
+apparmor
+apparmor-utils
+apparmor-profiles
+unattended-upgrades
+apt-listchanges
+debsecan
+auditd
+systemd-oomd
+earlyoom
+clamav
+clamav-daemon
+clamav-freshclam
+ca-certificates
+libpam-tmpdir
+needrestart
+debian-security-support

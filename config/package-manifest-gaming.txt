@@ -1,0 +1,15 @@
+# Optional Gaming/Windows compatibility profile
+# Wine support is strongest on amd64; arm64 support depends on the app and host graphics stack.
+wine
+wine64
+winetricks
+gamemode
+mangohud
+vulkan-tools
+mesa-vulkan-drivers
+mesa-utils
+libgl1-mesa-dri
+pipewire-jack
+
+# Steam is intentionally not bundled: it is proprietary, large, and hardware-dependent.
+# Install it from Debian/Valve-supported sources after checking architecture support.
