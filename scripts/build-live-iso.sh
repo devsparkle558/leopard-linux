@@ -36,11 +36,14 @@ mkdir -p build/config/hooks/live
 cp config/hooks/live/010-leopard-assets.hook.chroot build/config/hooks/live/
 cd build
 lb config \
+  --mode debian \
   --distribution bookworm \
   --architectures "$TARGET_ARCH" \
   --mirror-bootstrap 'https://deb.debian.org/debian' \
   --mirror-chroot 'https://deb.debian.org/debian' \
+  --mirror-chroot-security 'https://security.debian.org/debian-security' \
   --mirror-binary 'https://deb.debian.org/debian' \
+  --mirror-binary-security 'https://security.debian.org/debian-security' \
   --bootstrap-keyring debian-archive-keyring \
   --keyring-packages debian-archive-keyring \
   --archive-areas 'main contrib non-free non-free-firmware' \
