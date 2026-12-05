@@ -44,6 +44,36 @@ gtk-decoration-layout=close,minimize,maximize:
 EOF
 cp /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settings.ini
 
+# Seed XFCE settings for new users. XFCE remains user-configurable; these are
+# defaults, not a lock-down of the desktop.
+mkdir -p /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="OS-X-Leopard"/>
+    <property name="IconThemeName" type="string" value="Adwaita"/>
+    <property name="DoubleClickTime" type="int" value="400"/>
+    <property name="DoubleClickDistance" type="int" value="5"/>
+  </property>
+  <property name="Gtk" type="empty">
+    <property name="FontName" type="string" value="Sans 10"/>
+    <property name="DecorationLayout" type="string" value="close,minimize,maximize:"/>
+  </property>
+</channel>
+EOF
+cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="OS-X-Leopard"/>
+    <property name="button_layout" type="string" value="CHM|"/>
+    <property name="use_compositing" type="bool" value="true"/>
+    <property name="show_dock_shadow" type="bool" value="true"/>
+  </property>
+</channel>
+EOF
+
 # Make Classic sessions start the dock if the user has not disabled it.
 mkdir -p /etc/xdg/autostart
 if [ "$FLAVOR" = classic ]; then
@@ -94,4 +124,7 @@ EOF
 fi
 if [ -f /usr/local/bin/leopard-security-audit ]; then
   chmod 0755 /usr/local/bin/leopard-security-audit
+fi
+if [ -f /usr/local/bin/leopard-report-bug ]; then
+  chmod 0755 /usr/local/bin/leopard-report-bug
 fi

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+if ! command -v reportbug >/dev/null 2>&1; then
+  printf '%s\n' 'reportbug is not installed in this image.' >&2
+  exit 1
+fi
+
+if command -v zenity >/dev/null 2>&1; then
+  zenity --question --title='Leopard Linux bug report' --text='Report a problem to Debian? The reportbug wizard may include package and system details. Nothing is sent without your confirmation.' || exit 0
+  PACKAGE=$(zenity --entry --title='Affected package' --text='Enter the Debian package name (for example: xfce4, firefox-esr, or wine):' --entry-text='xfce4') || exit 0
+else
+  printf 'Affected Debian package: '
+  read -r PACKAGE
+fi
+[ -n "$PACKAGE" ] || exit 0
+exec reportbug --subject='Leopard Linux desktop issue' "$PACKAGE"

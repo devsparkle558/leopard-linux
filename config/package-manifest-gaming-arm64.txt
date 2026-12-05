@@ -1,0 +1,8 @@
+# ARM64-safe gaming/graphics utilities. Windows compatibility is hardware/application dependent.
+gamemode
+mangohud
+vulkan-tools
+mesa-vulkan-drivers
+mesa-utils
+libgl1-mesa-dri
+pipewire-jack

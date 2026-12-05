@@ -27,6 +27,16 @@ The image enables locale generation for English, Hebrew, Arabic, German, French,
 
 The Live image includes `debian-installer-launcher` where available. A production release should also be tested with the Debian netinst installer, because the legacy live-build version used in this project has architecture-specific bootloader limitations. Installation must be tested on real UEFI hardware and in QEMU before public release.
 
+## Applications, Windows, and virtual machines
+
+The normal image includes Firefox ESR, Synaptic, PackageKit/AppStream metadata, and a GUI software center where the Debian package is available. Users can install ordinary Debian applications from the desktop instead of using a shell. `EXTRAS=full` adds QEMU/KVM, libvirt, virt-manager, UEFI firmware, and guest helpers. The user must still provide a legal guest OS installer and license.
+
+The full amd64 profile includes Wine and Winetricks. ARM64 intentionally avoids promising packages Debian does not ship for that architecture; ARM64 Windows support generally requires a separate translation/emulation strategy and is not equivalent to amd64.
+
+## Bug reports
+
+`reportbug` and `leopard-report-bug` are installed for explicit, user-approved Debian reports. The GUI asks for the affected package and confirmation before opening the report wizard. The OS never silently uploads logs, personal files, or crash data, and Debian maintainers cannot promise an immediate fix. Maintainers can ship corrected packages and new ISO releases after triage.
+
 ## Sound
 
 Startup playback is optional and failure-safe. Add licensed files under `sound/` with names such as `startup.ogg` or `alert.ogg`; the runtime helper falls back to the freedesktop sound theme and never blocks login. Apple proprietary sounds are not included.
@@ -41,8 +51,12 @@ Security is layered: keep the system updated, use least privilege, do not run ra
 
 The optional `EXTRAS=gaming` build adds Wine, Winetricks, GameMode, MangoHud, Vulkan tools, and Mesa drivers. It is intentionally not in the default Lite image. Wine compatibility is strongest on amd64; ARM64 requires a compatible translation/emulation stack and many Windows games will not work. Steam is not bundled because it is proprietary, large, and architecture/hardware dependent. Install it only from a supported source after checking the target architecture and GPU driver.
 
+The `EXTRAS=full` profile combines virtualization, Windows compatibility where supported, gaming utilities, and the desktop application center.
+
 ## GitHub releases
 
 After enabling the GitHub connector, create a repository, push the source tree, and tag releases such as `v0.1.0`. GitHub Actions validates shell/configuration and builds Classic/Lite artifacts for both architectures on tag pushes. The release workflow attaches the generated ISO files.
+
+For native builders, `scripts/build-release-matrix.sh` produces Classic/Lite `none` and `full` images for both `amd64` and `arm64` and writes SHA-256 files. Cross-building is deliberately rejected because live-build bootloaders and package availability are architecture-sensitive.
 
 This is a production path, not a promise of zero defects. Every release needs VM smoke tests, hardware tests, installer tests, suspend/audio/network tests, and a rollback plan.

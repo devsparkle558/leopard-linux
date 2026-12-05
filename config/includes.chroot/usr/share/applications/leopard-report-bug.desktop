@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Report a Leopard Linux Problem
+Comment=Open Debian's consent-based bug reporting wizard
+Exec=/usr/local/bin/leopard-report-bug
+Icon=dialog-warning
+Terminal=false
+Categories=System;Utility;

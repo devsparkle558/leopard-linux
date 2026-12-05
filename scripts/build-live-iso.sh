@@ -7,14 +7,24 @@ TARGET_ARCH=${TARGET_ARCH:-amd64}
 FLAVOR=${FLAVOR:-classic}
 EXTRAS=${EXTRAS:-none}
 case "$FLAVOR" in classic|lite) ;; *) echo 'FLAVOR must be classic or lite' >&2; exit 2 ;; esac
-case "$EXTRAS" in none|gaming) ;; *) echo 'EXTRAS must be none or gaming' >&2; exit 2 ;; esac
+case "$EXTRAS" in none|gaming|vm|full) ;; *) echo 'EXTRAS must be none, gaming, vm, or full' >&2; exit 2 ;; esac
 [[ -d "$ROOT/work/staged" ]] || { echo 'Run fetch-sources.sh and stage-assets.sh first.' >&2; exit 1; }
 rm -rf build
 mkdir -p build/config/package-lists build/config/includes.chroot/usr/share/leopard-linux build/config/includes.chroot/etc/leopard-linux
 sed "s/TARGET_ARCH/${TARGET_ARCH}/g" "config/package-manifest-${FLAVOR}.txt" > build/config/package-lists/leopard.list.chroot
 cat config/package-manifest-security.txt >> build/config/package-lists/leopard.list.chroot
-if [ "$EXTRAS" = gaming ]; then
-  cat config/package-manifest-gaming.txt >> build/config/package-lists/leopard.list.chroot
+cat config/package-manifest-apps.txt >> build/config/package-lists/leopard.list.chroot
+cat config/package-manifest-reporting.txt >> build/config/package-lists/leopard.list.chroot
+if [ "$EXTRAS" = vm ] || [ "$EXTRAS" = full ]; then
+  cat config/package-manifest-vm.txt >> build/config/package-lists/leopard.list.chroot
+fi
+if [ "$EXTRAS" = gaming ] || [ "$EXTRAS" = full ]; then
+  if [ "$TARGET_ARCH" = amd64 ]; then
+    cat config/package-manifest-windows-amd64.txt >> build/config/package-lists/leopard.list.chroot
+    cat config/package-manifest-gaming-amd64.txt >> build/config/package-lists/leopard.list.chroot
+  else
+    cat config/package-manifest-gaming-arm64.txt >> build/config/package-lists/leopard.list.chroot
+  fi
 fi
 printf '%s\n' "$FLAVOR" > build/config/includes.chroot/etc/leopard-linux/flavor
 printf '%s\n' "$EXTRAS" > build/config/includes.chroot/etc/leopard-linux/extras

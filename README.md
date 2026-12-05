@@ -16,6 +16,8 @@ This repository is deliberately split into **source assets**, **staging**, and *
 - ISO build: reproducible profile/architecture-aware `live-build` path plus a manual ARM64 EFI wrapper for this legacy builder environment.
 - Multilingual locale generation, Noto font coverage, safe startup sound fallback, and GitHub Actions release workflow: implemented.
 - Actual host installation: intentionally not performed from this sandbox.
+- Everyday applications: Firefox ESR, Synaptic/PackageKit software management, AppStream metadata, and manual Debian crash reporting tools.
+- Optional full profile: QEMU/KVM, libvirt, virt-manager, UEFI firmware, Wine/Winetricks on amd64, and gaming/Vulkan tools with ARM64-safe alternatives.
 
 ## Quick start
 
@@ -38,6 +40,14 @@ To build a live ISO on a Debian/Ubuntu build machine:
 sudo TARGET_ARCH=amd64 FLAVOR=classic ./scripts/build-live-iso.sh
 ```
 
+For a fuller install-ready image with virtualization, Wine on amd64, and gaming tools:
+
+```bash
+sudo TARGET_ARCH=amd64 FLAVOR=classic EXTRAS=full ./scripts/build-live-iso.sh
+```
+
+`EXTRAS=full` is architecture-aware: the amd64 build includes Wine/Winetricks, while the arm64 build omits packages that Debian does not provide there and keeps Vulkan/GameMode support where available. The live ISO boots directly; GUI tools are available after login so normal users do not need a shell for routine application installation.
+
 The build script installs no packages silently. It stops with the exact packages needed if `live-build`, `xorriso`, or related tooling is missing.
 
 The generated Classic image is intended to boot into a Leopard-like XFCE session: Aqua GTK styling, top-panel menu integration where applications support it, a bottom Cairo-Dock, left-side window controls, a dark/light first-login choice, multilingual locales, and a macOS-inspired Plymouth screen. The Lite image uses Openbox/LXPanel/PCManFM instead of Cairo-Dock to remain usable on low-memory hardware. These are Debian desktop skins, not modified Apple operating systems.
@@ -47,6 +57,8 @@ The generated Classic image is intended to boot into a Leopard-like XFCE session
 The supplied netinst image is an installer, not a live-image customization base. The reproducible ISO path therefore uses Debian `live-build` and the Bookworm package repositories. The netinst is retained in `base-iso/` for VM installation testing and reference.
 
 A true global menu is not universal across applications. GTK applications are the best case; Electron, Qt, Flatpak, and sandboxed applications may not export menus correctly. The theme layer also cannot legally redistribute Apple artwork, fonts, or proprietary sounds. Add only assets for which you have permission.
+
+Crash and bug reporting is manual and consent-based. `reportbug` can prepare a Debian report with logs when the user launches it; the system does not silently upload personal data or promise instant fixes by Debian maintainers. `leopard-security-audit` is available for local diagnostics.
 
 ## Layout
 

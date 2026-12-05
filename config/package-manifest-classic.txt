@@ -45,3 +45,4 @@ debian-installer-launcher
 ca-certificates
 curl
 jq
+gnome-software

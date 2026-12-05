@@ -1,0 +1,4 @@
+# Diagnostics and manual Debian bug reporting
+reportbug
+debian-goodies
+systemd-coredump

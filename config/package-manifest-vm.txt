@@ -1,0 +1,12 @@
+# Optional virtualization profile
+qemu-system-x86
+qemu-system-arm
+qemu-utils
+libvirt-daemon-system
+libvirt-clients
+virt-manager
+ovmf
+swtpm
+spice-client-gtk
+libguestfs-tools
+bridge-utils

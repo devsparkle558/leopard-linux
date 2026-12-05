@@ -1,0 +1,17 @@
+# Everyday applications: GUI package management, software metadata, and browser
+firefox-esr
+synaptic
+packagekit
+packagekit-tools
+appstream
+apt-xapian-index
+software-properties-common
+file-roller
+thunar-archive-plugin
+xdg-utils
+zenity
+
+# Desktop polish and common fonts
+gnome-themes-extra
+fonts-liberation
+fonts-urw-base35

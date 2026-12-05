@@ -1,0 +1,7 @@
+# Windows compatibility; include only on amd64 where Debian Wine support is available
+wine
+wine64
+winetricks
+cabextract
+p7zip-full
+dosbox

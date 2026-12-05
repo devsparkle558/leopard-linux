@@ -1,0 +1,10 @@
+# Optional amd64 gaming graphics/performance profile
+gamemode
+mangohud
+vulkan-tools
+mesa-vulkan-drivers
+mesa-utils
+libgl1-mesa-dri
+pipewire-jack
+
+# Steam is intentionally not bundled: it is proprietary, large, and architecture-dependent.
