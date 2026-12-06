@@ -2,8 +2,6 @@
 
 A Debian 12 Bookworm + XFCE desktop configuration inspired by Mac OS X 10.5 Leopard.
 
-Official English website: https://leopardlinux-wihnkqvs.manus.space
-
 This repository is deliberately split into **source assets**, **staging**, and **image building**. It does not overwrite the host system. The scripts stage files under `work/` and require an explicit `sudo` step only when installing packages or producing a privileged chroot.
 
 ## Current status
