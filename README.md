@@ -13,9 +13,9 @@ This repository is deliberately split into **source assets**, **staging**, and *
 - macOS-like Plymouth theme: fetched and staged.
 - Cairo-Dock Sierra-style theme: fetched and staged.
 - Full XFCE skin integration: implemented for GTK defaults, Xfwm4 compositor/window layout, LightDM greeter defaults, global-menu environment variables, Cairo-Dock autostart, Plymouth activation, and first-login setup.
-- ISO build: reproducible profile/architecture-aware `live-build` path plus a manual ARM64 EFI wrapper for this legacy builder environment.
+- ISO build: reproducible profile/architecture-aware `live-build` path plus a manual ARM64 EFI wrapper for this legacy builder environment. The rebuilt Classic Full and Lite ARM64 images have passed AAVMF/QEMU kernel and live-boot smoke tests.
 - Multilingual locale generation, Noto font coverage, safe startup sound fallback, and GitHub Actions release workflow: implemented.
-- Actual host installation: intentionally not performed from this sandbox.
+- Actual host installation: not performed from this sandbox. `debian-installer-launcher` is present as a launcher, but a complete installer flow is not bundled or validated end-to-end yet.
 - Everyday applications: Firefox ESR, Synaptic/PackageKit software management, AppStream metadata, and manual Debian crash reporting tools.
 - Optional full profile: QEMU/KVM, libvirt, virt-manager, UEFI firmware, Wine/Winetricks on amd64, and gaming/Vulkan tools with ARM64-safe alternatives.
 
@@ -51,6 +51,8 @@ sudo TARGET_ARCH=amd64 FLAVOR=classic EXTRAS=full ./scripts/build-live-iso.sh
 The build script installs no packages silently. It stops with the exact packages needed if `live-build`, `xorriso`, or related tooling is missing.
 
 The generated Classic image is intended to boot into a Leopard-like XFCE session: Aqua GTK styling, top-panel menu integration where applications support it, a bottom Cairo-Dock, left-side window controls, a dark/light first-login choice, multilingual locales, and a macOS-inspired Plymouth screen. The Lite image uses Openbox/LXPanel/PCManFM instead of Cairo-Dock to remain usable on low-memory hardware. These are Debian desktop skins, not modified Apple operating systems.
+
+The normal builder remains native-architecture-only. `ALLOW_FOREIGN_QEMU=1` is an explicit experimental escape hatch for attempting an amd64 build from ARM64; it is not a release guarantee and requires a separate native or system-emulated validation before publication. The current sandbox attempt reached Debian bootstrap but hit a qemu-user SIGSEGV while configuring `passwd`, so no amd64 ISO is published.
 
 ## Important limitations
 
