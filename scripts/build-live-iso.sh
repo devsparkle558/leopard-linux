@@ -39,29 +39,42 @@ cp -a config/includes.chroot/. build/config/includes.chroot/
 mkdir -p build/config/hooks/live
 cp config/hooks/live/010-leopard-assets.hook.chroot build/config/hooks/live/
 cd build
-lb config \
-  --mode debian \
-  --distribution bookworm \
-  --architectures "$TARGET_ARCH" \
-  --mirror-bootstrap 'https://deb.debian.org/debian' \
-  --mirror-chroot 'https://deb.debian.org/debian' \
-  --mirror-chroot-security 'https://security.debian.org/debian-security' \
-  --mirror-binary 'https://deb.debian.org/debian' \
-  --mirror-binary-security 'https://security.debian.org/debian-security' \
-  --bootstrap-keyring debian-archive-keyring \
-  --keyring-packages debian-archive-keyring \
-  --archive-areas 'main contrib non-free non-free-firmware' \
-  --security false \
-  --linux-packages linux-image \
-  --linux-flavours "$TARGET_ARCH" \
-  --firmware-chroot false \
-  --binary-images "$([ "$TARGET_ARCH" = arm64 ] && printf tar || printf iso)" \
-  --bootloader "$([ "$TARGET_ARCH" = arm64 ] && printf grub || printf grub2)" \
-  --apt-indices false \
-  --memtest none \
-  --bootappend-live 'boot=live components username=leopard locales=en_US.UTF-8 keyboard-layouts=us' \
-  --iso-application 'Leopard Linux' \
+LB_BOOTSTRAP_ARGS=()
+if [[ "$(dpkg --print-architecture)" != "$TARGET_ARCH" && "${ALLOW_FOREIGN_QEMU:-0}" = 1 ]]; then
+  case "$TARGET_ARCH" in
+    amd64)
+      LB_BOOTSTRAP_ARGS=(--bootstrap-qemu-static /usr/bin/qemu-x86_64-static --bootstrap-qemu-arch amd64)
+      ;;
+    arm64)
+      LB_BOOTSTRAP_ARGS=(--bootstrap-qemu-static /usr/bin/qemu-aarch64-static --bootstrap-qemu-arch arm64)
+      ;;
+  esac
+fi
+LB_CONFIG_ARGS=(
+  --mode debian
+  --distribution bookworm
+  --architectures "$TARGET_ARCH"
+  --mirror-bootstrap 'https://deb.debian.org/debian'
+  --mirror-chroot 'https://deb.debian.org/debian'
+  --mirror-chroot-security 'https://security.debian.org/debian-security'
+  --mirror-binary 'https://deb.debian.org/debian'
+  --mirror-binary-security 'https://security.debian.org/debian-security'
+  --bootstrap-keyring debian-archive-keyring
+  --keyring-packages debian-archive-keyring
+  --archive-areas 'main contrib non-free non-free-firmware'
+  --security false
+  --linux-packages linux-image
+  --linux-flavours "$TARGET_ARCH"
+  --firmware-chroot false
+  --binary-images "$([ "$TARGET_ARCH" = arm64 ] && printf tar || printf iso)"
+  --bootloader "$([ "$TARGET_ARCH" = arm64 ] && printf grub || printf grub2)"
+  --apt-indices false
+  --memtest none
+  --bootappend-live 'boot=live components username=leopard locales=en_US.UTF-8 keyboard-layouts=us'
+  --iso-application 'Leopard Linux'
   --iso-volume 'LEOPARD_LINUX'
+)
+lb config "${LB_CONFIG_ARGS[@]}" "${LB_BOOTSTRAP_ARGS[@]}"
 lb build
 OUTPUT="$ROOT/base-iso/leopard-linux-bookworm-${FLAVOR}-${TARGET_ARCH}"
 if [ "$EXTRAS" != none ]; then OUTPUT="${OUTPUT}-${EXTRAS}"; fi
